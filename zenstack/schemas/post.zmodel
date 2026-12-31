@@ -1,0 +1,16 @@
+import './base.zmodel'
+import './auth.zmodel'
+
+/// Post model
+model Post with BaseFields {
+	title     String  @length(1, 256)
+	content   String
+	published Boolean @default(false)
+	author    User    @relation(fields: [authorId], references: [id], onDelete: Cascade)
+	authorId  String  @default(auth().id)
+
+	@@deny('all', auth() == null)
+	@@allow('read', published || auth().id == authorId)
+	@@allow('create', auth().id == authorId)
+	@@allow('update,delete', auth().id == authorId)
+}

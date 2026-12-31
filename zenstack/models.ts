@@ -5,16 +5,17 @@
 
 /* eslint-disable */
 
-import { type SchemaType as $Schema } from "./schema-lite";
-import type { ModelResult as $ModelResult } from "@zenstackhq/orm";
+import { type SchemaType as $Schema } from "./schema";
+import type { ModelResult as $ModelResult, TypeDefResult as $TypeDefResult } from "@zenstackhq/orm";
 /**
  * User model
  */
 export type User = $ModelResult<$Schema, "User">;
+export type Session = $ModelResult<$Schema, "Session">;
+export type Account = $ModelResult<$Schema, "Account">;
+export type Verification = $ModelResult<$Schema, "Verification">;
 /**
  * Post model
  */
 export type Post = $ModelResult<$Schema, "Post">;
-export type Session = $ModelResult<$Schema, "Session">;
-export type Account = $ModelResult<$Schema, "Account">;
-export type Verification = $ModelResult<$Schema, "Verification">;
+export type BaseFields = $TypeDefResult<$Schema, "BaseFields">;
