@@ -3,10 +3,14 @@ datasource db {
     url = env('DATABASE_URL')
 }
 
+plugin policy {
+    provider = '@zenstackhq/plugin-policy'
+}
+
 /// User model
 model User {
     id            String    @id @default(cuid())
-    email         String    @unique @email @length(6, 32)
+    email         String    @unique @email @length(6, 32) @deny('read', auth() == null || auth().id != id)
     posts         Post[]
     name          String
     emailVerified Boolean   @default(false)
@@ -16,6 +20,7 @@ model User {
     sessions      Session[]
     accounts      Account[]
 
+    @@allow('read', auth() != null)
     @@map('user')
 }
 
@@ -28,7 +33,12 @@ model Post {
     content   String
     published Boolean  @default(false)
     author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-    authorId  String
+    authorId  String   @default(auth().id)
+
+    @@deny('all', auth() == null)
+    @@allow('read', published || auth().id == authorId)
+    @@allow('create', auth().id == authorId)
+    @@allow('update,delete', auth().id == authorId)
 }
 
 model Session {

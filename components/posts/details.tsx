@@ -1,4 +1,4 @@
-import { PostWithAuthor } from '@/actions/post-actions'
+import { PostWithAuthor } from '@/types/post'
 import { DeletePostButton } from '@/components/posts/delete-post-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'

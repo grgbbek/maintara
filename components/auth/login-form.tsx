@@ -1,7 +1,6 @@
 import { cn } from 'cn'
 
 import { CardWrapper } from '@/components/auth/card-wrapper'
-import { SocialLogin } from '@/components/auth/social-login'
 import { Button } from '@/components/ui/button'
 import {
   Field,
@@ -9,7 +8,6 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
-  FieldSeparator,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
@@ -65,12 +63,8 @@ export function LoginForm({
       >
         <form onSubmit={form.handleSubmit(handleFormSubmit)}>
           <FieldGroup>
-            <Field>
-              <SocialLogin />
-            </Field>
-            <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
-              Or continue with
-            </FieldSeparator>
+            {/* <SocialLogin /> */}
+
             <Controller
               name="email"
               control={form.control}
@@ -86,6 +80,7 @@ export function LoginForm({
                     required
                     autoFocus
                     tabIndex={1}
+                    autoComplete="off"
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -115,6 +110,7 @@ export function LoginForm({
                     placeholder="********"
                     required
                     tabIndex={2}
+                    autoComplete="off"
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />

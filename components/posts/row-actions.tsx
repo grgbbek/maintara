@@ -1,6 +1,6 @@
 'use client'
 
-import { PostWithAuthor } from '@/actions/post-actions'
+import { PostWithAuthor } from '@/types/post'
 import { useDataTableEdit } from '@/components/data-table/data-table-edit-button'
 import { DeletePostDialog } from '@/components/posts/delete-post-dialog'
 import { Button } from '@/components/ui/button'

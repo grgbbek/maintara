@@ -1,7 +1,6 @@
 import { AppSidebar } from '@/components/dashboard/app-sidebar'
 import { DashboardBreadcrumb } from '@/components/dashboard/breadcrumb'
 import { ThemeToggler } from '@/components/dashboard/theme-toggler'
-import { Providers } from '@/components/providers/providers'
 import { Separator } from '@/components/ui/separator'
 import {
   SidebarInset,
@@ -18,8 +17,7 @@ export default function DashboardLayout({
   children: React.ReactNode
 }) {
   return (
-    <Providers>
-      <SidebarProvider>
+    <SidebarProvider>
         <AppSidebar />
         <SidebarInset>
           <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
@@ -43,8 +41,7 @@ export default function DashboardLayout({
             </Suspense>
           </div>
         </SidebarInset>
-      </SidebarProvider>
-    </Providers>
+    </SidebarProvider>
   )
 }
 

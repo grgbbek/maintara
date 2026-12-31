@@ -14,8 +14,8 @@ import {
   Settings2Icon,
   StickyNotes,
   TerminalIcon,
-  TerminalSquareIcon,
   Trash2Icon,
+  Users,
 } from 'lucide-react'
 
 // Build actions per item, so each one can have a different menu
@@ -50,20 +50,20 @@ const sections: SidebarSection[] = [
         ],
       },
       {
-        title: 'Playground',
+        title: 'Users',
         url: '#',
-        icon: <TerminalSquareIcon />,
+        icon: <Users />,
         items: [
           {
-            title: 'History',
+            title: 'All Users',
             url: '#',
           },
           {
-            title: 'Starred',
+            title: 'Roles',
             url: '#',
           },
           {
-            title: 'Settings',
+            title: 'Permissions',
             url: '#',
           },
         ],

@@ -1,6 +1,6 @@
 'use client'
 
-import { deletePost } from '@/actions/post-actions'
+import { useZenstack } from '@/lib/use-zenstack'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,7 +12,6 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { toast } from '@/components/ui/toast'
-import { useTransition } from 'react'
 
 type DeletePostDialogProps = {
   postId: string
@@ -29,27 +28,23 @@ export function DeletePostDialog({
   onOpenChange,
   onDeleted,
 }: DeletePostDialogProps) {
-  const [isPending, startTransition] = useTransition()
+  const client = useZenstack()
+  const deletePost = client.post.useDelete()
 
-  function handleDelete() {
-    startTransition(async () => {
-      try {
-        const result = await deletePost(postId)
-        if (!result.success) {
-          toast.add({
-            type: 'error',
-            title: 'Failed to delete post',
-            description: result.error,
-          })
-          return
-        }
-        toast.add({ type: 'success', title: 'Post deleted' })
-        onOpenChange(false)
-        onDeleted?.()
-      } catch {
-        toast.add({ type: 'error', title: 'Failed to delete post' })
-      }
-    })
+  async function handleDelete() {
+    try {
+      await deletePost.mutateAsync({ where: { id: postId } })
+      toast.add({ type: 'success', title: 'Post deleted' })
+      onOpenChange(false)
+      onDeleted?.()
+    } catch (error) {
+      toast.add({
+        type: 'error',
+        title: 'Failed to delete post',
+        description:
+          error instanceof Error ? error.message : 'Check your connection',
+      })
+    }
   }
 
   return (
@@ -62,13 +57,15 @@ export function DeletePostDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={deletePost.isPending}>
+            Cancel
+          </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
-            disabled={isPending}
+            disabled={deletePost.isPending}
             onClick={handleDelete}
           >
-            {isPending ? 'Deleting...' : 'Delete'}
+            {deletePost.isPending ? 'Deleting...' : 'Delete'}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

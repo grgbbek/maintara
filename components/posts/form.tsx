@@ -1,6 +1,5 @@
 'use client'
 
-import { createPost, updatePost } from '@/actions/post-actions'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -13,6 +12,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/components/ui/toast'
+import { useZenstack } from '@/lib/use-zenstack'
 import { postFormSchema, PostFormType } from '@/types/post'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
@@ -37,34 +37,42 @@ export function PostForm({ post, onDone }: PostFormProps) {
     },
   })
   const { isSubmitting } = form.formState
+  const client = useZenstack()
+  const createPost = client.post.useCreate()
+  const updatePost = client.post.useUpdate()
+  const isPending = isSubmitting || createPost.isPending || updatePost.isPending
 
   async function handleFormSubmit(values: PostFormType) {
     const failed = post ? 'Failed to update post' : 'Failed to create post'
-    try {
-      const result = post
-        ? await updatePost(post.id, values)
-        : await createPost(values)
+    const data = {
+      title: values.title,
+      content: values.content.trim(),
+      published: values.published,
+    }
 
-      if (!result.success || !result.data) {
-        toast.add({ type: 'error', title: failed, description: result.error })
-        return
-      }
+    try {
+      const saved = post
+        ? await updatePost.mutateAsync({ where: { id: post.id }, data })
+        : await createPost.mutateAsync({ data })
 
       toast.add({
         type: 'success',
-        title: result.message ?? 'Post saved',
+        title: post ? 'Post updated.' : 'Post created.',
       })
       if (onDone) {
         onDone()
         router.refresh()
       } else {
-        router.push(`/posts/${result.data.id}`)
+        router.push(`/posts/${saved.id}`)
       }
-    } catch {
+    } catch (error) {
       toast.add({
         type: 'error',
         title: failed,
-        description: 'Check your connection and try again',
+        description:
+          error instanceof Error
+            ? error.message
+            : 'Check your connection and try again',
       })
     }
   }
@@ -125,13 +133,13 @@ export function PostForm({ post, onDone }: PostFormProps) {
           )}
         />
         <Field orientation="horizontal">
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Saving...' : post ? 'Save changes' : 'Create post'}
+          <Button type="submit" disabled={isPending}>
+            {isPending ? 'Saving...' : post ? 'Save changes' : 'Create post'}
           </Button>
           <Button
             type="button"
             variant="outline"
-            disabled={isSubmitting}
+            disabled={isPending}
             onClick={() => {
               if (onDone) onDone()
               else router.push(post ? `/posts/${post.id}` : '/posts')

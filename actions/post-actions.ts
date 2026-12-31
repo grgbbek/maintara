@@ -1,15 +1,21 @@
 'use server'
 
-import { db } from '@/lib/db'
+import { policyDb } from '@/lib/db'
 import { getSession } from '@/lib/session'
 import { ActionResult } from '@/types/actions'
-import { PostActionResult, postFormSchema, PostFormType } from '@/types/post'
+import {
+  PostActionResult,
+  postFormSchema,
+  PostFormType,
+  PostWithAuthor,
+} from '@/types/post'
 import { ORMError, type ORMErrorReason } from '@zenstackhq/orm'
 import { revalidatePath } from 'next/cache'
 
-async function queryPostsWithAuthor() {
-  return await db.post.findMany({
-    // where: { published: true },
+export type { PostWithAuthor }
+
+async function queryPostsWithAuthor(userId: string) {
+  return await policyDb.$setAuth({ id: userId }).post.findMany({
     orderBy: { createdAt: 'desc' },
     include: {
       author: {
@@ -18,10 +24,6 @@ async function queryPostsWithAuthor() {
     },
   })
 }
-
-export type PostWithAuthor = Awaited<
-  ReturnType<typeof queryPostsWithAuthor>
->[number]
 
 export async function getPosts(): Promise<
   ActionResult<PostWithAuthor[], ORMErrorReason>
@@ -32,7 +34,7 @@ export async function getPosts(): Promise<
   }
 
   try {
-    const posts = await queryPostsWithAuthor()
+    const posts = await queryPostsWithAuthor(session.user.id)
     return { success: true, data: posts }
   } catch (error) {
     if (error instanceof ORMError) {
@@ -49,11 +51,8 @@ export const getPost = async (id: string) => {
   }
 
   try {
-    const post = await db.post.findFirst({
-      where: {
-        id,
-        OR: [{ published: true }, { authorId: session.user.id }],
-      },
+    const post = await policyDb.$setAuth(session.user).post.findFirst({
+      where: { id },
       include: {
         author: {
           select: { id: true, name: true, image: true },
@@ -95,12 +94,11 @@ export const createPost = async (
   const { title, content, published } = parsed.data
 
   try {
-    const post = await db.post.create({
+    const post = await policyDb.$setAuth(session.user).post.create({
       data: {
         title,
         content: content.trim(),
         published,
-        authorId: session.user.id,
       },
     })
 
@@ -137,7 +135,7 @@ export const updatePost = async (id: string, values: PostFormType) => {
   const { title, content, published } = parsed.data
 
   try {
-    const post = await db.post.update({
+    const post = await policyDb.$setAuth(session.user).post.update({
       where: { id },
       data: {
         title,
@@ -169,7 +167,9 @@ export async function deletePost(
   }
 
   try {
-    const post = await db.post.delete({ where: { id } })
+    const post = await policyDb.$setAuth(session.user).post.delete({
+      where: { id },
+    })
 
     if (!post) {
       return { success: false, error: 'Post not found or you cannot delete it' }
@@ -202,10 +202,10 @@ export async function deletePosts(ids: string[]) {
 
   try {
     // Bound to this user, so your ZModel access policies apply
-    const userDb = db.$setAuth(session.user)
+    const userDb = policyDb.$setAuth(session.user)
 
     const { count } = await userDb.post.deleteMany({
-      where: { id: { in: ids }, authorId: session.user.id },
+      where: { id: { in: ids } },
     })
 
     revalidatePath('/posts')

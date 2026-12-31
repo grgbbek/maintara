@@ -1,6 +1,6 @@
 'use client'
 
-import { PostWithAuthor } from '@/actions/post-actions'
+import { PostWithAuthor } from '@/types/post'
 import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header'
 import { DataTableFeatures } from '@/components/data-table/data-table-features'
 import { PostRowActions } from '@/components/posts/row-actions'

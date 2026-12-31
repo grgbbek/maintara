@@ -13,3 +13,19 @@ export type PostFormType = z.infer<typeof postFormSchema>
 
 /** Server action result carrying the post's numeric ID on success. */
 export type PostActionResult = ActionResult<{ id: string }>
+
+/** Post returned by both server actions and the TanStack Query hooks. */
+export type PostWithAuthor = {
+  id: string
+  createdAt: Date | string
+  updatedAt: Date | string
+  title: string
+  content: string
+  published: boolean
+  authorId: string
+  author: {
+    id: string
+    name: string
+    image: string | null
+  }
+}
