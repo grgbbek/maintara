@@ -56,7 +56,7 @@ const sections: SidebarSection[] = [
         items: [
           {
             title: 'All Users',
-            url: '#',
+            url: '/users',
           },
           {
             title: 'Roles',
@@ -129,15 +129,6 @@ const sections: SidebarSection[] = [
     label: 'Projects',
     hideWhenCollapsed: true,
     items: [
-      {
-        title: 'Posts',
-        url: '/posts',
-        icon: <StickyNotes />,
-        actions: [
-          { label: 'New Post', icon: <Plus />, href: '/posts/new' },
-          { label: 'Import Posts', icon: <Import />, href: '/posts' },
-        ],
-      },
       {
         title: 'Sales & Marketing',
         url: '#',
