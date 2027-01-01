@@ -1,8 +1,7 @@
 'use client'
 
-import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header'
+import { sortableHeader } from '@/components/data-table/data-table-column-header'
 import { DataTableFeatures } from '@/components/data-table/data-table-features'
-import { FeedbackRowActions } from '@/components/feedbacks/row-actions'
 import {
   FEEDBACK_STATUS_LABELS,
   FEEDBACK_TYPE_LABELS,
@@ -22,45 +21,27 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
 })
 
 export const FEEDBACK_COLUMNS = columnHelper.columns([
-  columnHelper.accessor('title', {
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Title" />
-    ),
-  }),
+  columnHelper.accessor('title', { header: sortableHeader('Title') }),
   columnHelper.accessor('description', {
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Description" />
-    ),
+    header: sortableHeader('Description'),
     cell: ({ row }) => (
       <div className="max-w-xs truncate">{row.original.description}</div>
     ),
   }),
   columnHelper.accessor(feedback => feedback.poc?.name, {
     id: 'poc',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="POC" />
-    ),
+    header: sortableHeader('POC'),
   }),
   columnHelper.accessor(feedback => FEEDBACK_TYPE_LABELS[feedback.type], {
     id: 'type',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Type" />
-    ),
+    header: sortableHeader('Type'),
   }),
   columnHelper.accessor(feedback => FEEDBACK_STATUS_LABELS[feedback.status], {
     id: 'status',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Status" />
-    ),
+    header: sortableHeader('Status'),
   }),
   columnHelper.accessor('createdAt', {
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Created" />
-    ),
+    header: sortableHeader('Created'),
     cell: ({ row }) => dateFormat.format(new Date(row.original.createdAt)),
-  }),
-  columnHelper.display({
-    id: 'actions',
-    cell: ({ row }) => <FeedbackRowActions feedback={row.original} />,
   }),
 ])

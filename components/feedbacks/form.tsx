@@ -2,12 +2,11 @@
 
 import { Button } from '@/components/ui/button'
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -23,27 +22,33 @@ import {
   FEEDBACK_TYPE_LABELS,
 } from '@/constants/feedback'
 import { useZenstack } from '@/lib/use-zenstack'
-import {
-  feedbackFormSchema,
-  FeedbackFormType,
-  FeedbackWithPocSummary,
-} from '@/types/feedback'
+import { FeedbackWithPocSummary } from '@/types/feedback'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
-import { Field, FieldError, FieldGroup, FieldLabel } from '../ui/field'
+import { z } from 'zod'
 
-type FeedbackFormProps = {
+const schema = z.object({
+  title: z.string().trim().min(1, 'Title is required').max(256),
+  description: z.string().trim().min(1, 'Description is required'),
+  type: z.enum(['BUG', 'FEATURE', 'GENERAL', 'OTHER']),
+  status: z.enum(['OPEN', 'IN_REVIEW', 'RESOLVED', 'CLOSED']),
+})
+
+type FormValues = z.infer<typeof schema>
+
+export function FeedbackForm({
+  feedback,
+  onDone,
+}: {
+  /** Pass feedback to edit it. Leave out to create new feedback. */
   feedback?: FeedbackWithPocSummary
-  onDone?: () => void
-}
-
-export function FeedbackForm({ feedback, onDone }: FeedbackFormProps) {
+  onDone: () => void
+}) {
   const client = useZenstack()
-  const createFeedback = client.feedback.useCreate()
-  const updateFeedback = client.feedback.useUpdate()
-
-  const form = useForm<FeedbackFormType>({
-    resolver: zodResolver(feedbackFormSchema),
+  const create = client.feedback.useCreate()
+  const update = client.feedback.useUpdate()
+  const form = useForm<FormValues>({
+    resolver: zodResolver(schema),
     defaultValues: {
       title: feedback?.title ?? '',
       description: feedback?.description ?? '',
@@ -53,19 +58,17 @@ export function FeedbackForm({ feedback, onDone }: FeedbackFormProps) {
   })
   const { isSubmitting } = form.formState
 
-  async function onSubmit(values: FeedbackFormType) {
+  async function onSubmit(values: FormValues) {
     try {
       if (feedback) {
-        await updateFeedback.mutateAsync({
-          where: { id: feedback.id },
-          data: values,
-        })
+        await update.mutateAsync({ where: { id: feedback.id }, data: values })
       } else {
-        await createFeedback.mutateAsync({ data: values })
+        // pocId is filled in by the schema default
+        await create.mutateAsync({ data: values })
       }
       toast.add({
         type: 'success',
-        title: feedback ? 'Feedback updated.' : 'Feedback created.',
+        title: feedback ? 'Feedback updated' : 'Feedback created',
       })
       onDone()
     } catch (error) {
@@ -113,7 +116,7 @@ export function FeedbackForm({ feedback, onDone }: FeedbackFormProps) {
     )
   }
 
-  const formElement = (
+  return (
     <form onSubmit={form.handleSubmit(onSubmit)}>
       <FieldGroup>
         <Controller
@@ -126,7 +129,6 @@ export function FeedbackForm({ feedback, onDone }: FeedbackFormProps) {
                 {...field}
                 id={field.name}
                 aria-invalid={fieldState.invalid}
-                placeholder="Feedback title"
                 autoFocus
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -138,12 +140,11 @@ export function FeedbackForm({ feedback, onDone }: FeedbackFormProps) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>Content</FieldLabel>
+              <FieldLabel htmlFor={field.name}>Description</FieldLabel>
               <Textarea
                 {...field}
                 id={field.name}
                 aria-invalid={fieldState.invalid}
-                placeholder="Type your description"
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
@@ -151,7 +152,6 @@ export function FeedbackForm({ feedback, onDone }: FeedbackFormProps) {
         />
         {renderSelect('type', 'Type', FEEDBACK_TYPE_LABELS)}
         {feedback && renderSelect('status', 'Status', FEEDBACK_STATUS_LABELS)}
-
         <Field orientation="horizontal">
           <Button type="submit" disabled={isSubmitting}>
             {isSubmitting
@@ -171,24 +171,5 @@ export function FeedbackForm({ feedback, onDone }: FeedbackFormProps) {
         </Field>
       </FieldGroup>
     </form>
-  )
-
-  // In a dialog, the dialog already supplies the frame and title
-  if (onDone) return formElement
-
-  return (
-    <Card className="w-full">
-      <CardHeader>
-        <CardTitle>
-          {feedback ? 'Edit feedback' : 'Create new feedback'}
-        </CardTitle>
-        <CardDescription>
-          {feedback
-            ? 'Update the title, description or status'
-            : 'Create a new feedback with title and description'}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>{formElement}</CardContent>
-    </Card>
   )
 }

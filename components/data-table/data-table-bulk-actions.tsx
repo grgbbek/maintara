@@ -1,15 +1,5 @@
 'use client'
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -17,17 +7,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { toast } from '@/components/ui/toast'
 import { ChevronDown, Download, Trash2 } from 'lucide-react'
-import { useState, useTransition } from 'react'
 
 export type ExportRow = Record<string, string | number | boolean>
-
-export type BulkDeleteResult = {
-  deleted: number
-  failed: number
-  error?: string
-}
 
 function toCsvCell(value: string | number | boolean) {
   let text = String(value)
@@ -59,98 +41,37 @@ export function DataTableBulkActions<TData>({
   onDelete,
   getExportRow,
   exportFileName,
-  onDone,
 }: {
   rows: TData[]
-  onDelete?: (rows: TData[]) => Promise<BulkDeleteResult>
+  onDelete?: () => void
   getExportRow?: (row: TData) => ExportRow
   exportFileName: string
-  onDone: () => void
 }) {
-  const [confirmOpen, setConfirmOpen] = useState(false)
-  const [isPending, startTransition] = useTransition()
-
-  function handleDelete() {
-    if (!onDelete) return
-    startTransition(async () => {
-      try {
-        const { deleted, failed, error } = await onDelete(rows)
-        if (failed > 0) {
-          toast.add({
-            type: 'error',
-            title: `Deleted ${deleted}, failed to delete ${failed}`,
-            description: error,
-          })
-        } else {
-          toast.add({ type: 'success', title: `Deleted ${deleted} item(s)` })
-          onDone()
-        }
-        setConfirmOpen(false)
-      } catch {
-        toast.add({ type: 'error', title: 'Failed to delete items' })
-      }
-    })
-  }
-
   return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          disabled={rows.length === 0 || isPending}
-          render={<Button variant="outline" size="sm" />}
-        >
-          Actions{rows.length > 0 && ` (${rows.length})`}
-          <ChevronDown />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-44">
-          {getExportRow && (
-            <DropdownMenuItem
-              onClick={() =>
-                downloadCsv(rows.map(getExportRow), exportFileName)
-              }
-            >
-              <Download />
-              Export selected
-            </DropdownMenuItem>
-          )}
-          {onDelete && (
-            <DropdownMenuItem
-              variant="destructive"
-              onClick={() => setConfirmOpen(true)}
-            >
-              <Trash2 />
-              Delete selected
-            </DropdownMenuItem>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
-
-      <AlertDialog
-        open={confirmOpen}
-        onOpenChange={open => {
-          if (!isPending) setConfirmOpen(open)
-        }}
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        disabled={rows.length === 0}
+        render={<Button variant="outline" size="sm" />}
       >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete {rows.length} item(s)?</AlertDialogTitle>
-            <AlertDialogDescription>
-              The selected items will be permanently deleted. You can’t undo
-              this.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={isPending}
-              onClick={handleDelete}
-            >
-              {isPending ? 'Deleting...' : 'Delete'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </>
+        Actions{rows.length > 0 && ` (${rows.length})`}
+        <ChevronDown />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-44">
+        {getExportRow && (
+          <DropdownMenuItem
+            onClick={() => downloadCsv(rows.map(getExportRow), exportFileName)}
+          >
+            <Download />
+            Export selected
+          </DropdownMenuItem>
+        )}
+        {onDelete && (
+          <DropdownMenuItem variant="destructive" onClick={onDelete}>
+            <Trash2 />
+            Delete selected
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

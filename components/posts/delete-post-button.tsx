@@ -1,6 +1,7 @@
 'use client'
 
-import { DeletePostDialog } from '@/components/posts/delete-post-dialog'
+import { deletePost } from '@/actions/post-actions'
+import { ConfirmDeleteDialog } from '@/components/confirm-delete-dialog'
 import { Button } from '@/components/ui/button'
 import { Trash2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -16,11 +17,17 @@ export function DeletePostButton({ id, title }: { id: string; title: string }) {
         <Trash2 />
         Delete
       </Button>
-      <DeletePostDialog
-        postId={id}
-        title={title}
+      <ConfirmDeleteDialog
         open={open}
         onOpenChange={setOpen}
+        name="post"
+        label={title}
+        onConfirm={async () => {
+          const result = await deletePost(id)
+          return result.success
+            ? { deleted: 1 }
+            : { deleted: 0, error: result.error }
+        }}
         onDeleted={() => router.replace('/posts')}
       />
     </>

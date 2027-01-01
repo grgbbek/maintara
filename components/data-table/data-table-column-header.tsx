@@ -1,3 +1,5 @@
+'use client'
+
 import { type Column, type RowData } from '@tanstack/react-table'
 import { cn } from 'cn'
 import { ArrowDown, ArrowUp, ChevronsUpDown, EyeOff } from 'lucide-react'
@@ -68,4 +70,15 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
       </DropdownMenu>
     </div>
   )
+}
+
+/** Shorthand for a column's header option: header: sortableHeader('Title') */
+export function sortableHeader(title: string) {
+  return function Header<TData extends RowData, TValue>({
+    column,
+  }: {
+    column: Column<DataTableFeatures, TData, TValue>
+  }) {
+    return <DataTableColumnHeader column={column} title={title} />
+  }
 }

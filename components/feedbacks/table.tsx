@@ -9,13 +9,12 @@ import {
   FEEDBACK_TYPE_LABELS,
 } from '@/constants/feedback'
 import { useZenstack } from '@/lib/use-zenstack'
-import { FeedbackWithPocSummary } from '@/types/feedback'
 
 const FEEDBACK_QUERY_ARGS = {
   orderBy: { createdAt: 'desc' as const },
   include: {
     poc: {
-      select: { id: true, name: true, email: true, image: true },
+      select: { id: true, name: true, image: true },
     },
   },
 }
@@ -25,21 +24,6 @@ export function FeedbacksDataTableClient() {
   const { data, isPending, error, refetch } =
     client.feedback.useFindMany(FEEDBACK_QUERY_ARGS)
   const deleteMany = client.feedback.useDeleteMany()
-
-  async function deleteSelected(rows: FeedbackWithPocSummary[]) {
-    const { count } = await deleteMany.mutateAsync({
-      where: { id: { in: rows.map(row => row.id) } },
-    })
-    const failed = rows.length - count
-    return {
-      deleted: count,
-      failed,
-      error:
-        failed > 0
-          ? 'You can only delete feedback where you are the POC'
-          : undefined,
-    }
-  }
 
   if (isPending) return <DataTableSkeleton columnCount={6} />
   if (error) {
@@ -57,14 +41,17 @@ export function FeedbacksDataTableClient() {
 
   return (
     <DataTable
+      name="feedback"
+      pluralName="feedback"
       columns={FEEDBACK_COLUMNS}
       data={data}
-      getRowId={feedback => feedback.id}
-      searchPlaceholder="Search feedback..."
-      createLabel="New feedback"
-      editLabel="Edit feedback"
-      onBulkDelete={deleteSelected}
-      exportFileName="feedback"
+      getLabel={feedback => feedback.title}
+      onDelete={async rows => {
+        const { count } = await deleteMany.mutateAsync({
+          where: { id: { in: rows.map(row => row.id) } },
+        })
+        return { deleted: count }
+      }}
       getExportRow={feedback => ({
         Title: feedback.title,
         Description: feedback.description,
@@ -73,7 +60,6 @@ export function FeedbacksDataTableClient() {
         POC: feedback.poc?.name ?? '',
         Created: new Date(feedback.createdAt).toISOString(),
       })}
-      formMode="dialog"
       renderForm={({ row, close }) => (
         <FeedbackForm key={row?.id ?? 'new'} feedback={row} onDone={close} />
       )}
