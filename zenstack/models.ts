@@ -5,7 +5,7 @@
 
 /* eslint-disable */
 
-import { type SchemaType as $Schema } from "./schema";
+import { schema as $schema, type SchemaType as $Schema } from "./schema-lite";
 import type { ModelResult as $ModelResult, TypeDefResult as $TypeDefResult } from "@zenstackhq/orm";
 /**
  * User model
@@ -18,4 +18,9 @@ export type Verification = $ModelResult<$Schema, "Verification">;
  * Post model
  */
 export type Post = $ModelResult<$Schema, "Post">;
+export type Feedback = $ModelResult<$Schema, "Feedback">;
 export type BaseFields = $TypeDefResult<$Schema, "BaseFields">;
+export const FeedbackType = $schema.enums.FeedbackType.values;
+export type FeedbackType = (typeof FeedbackType)[keyof typeof FeedbackType];
+export const FeedbackStatus = $schema.enums.FeedbackStatus.values;
+export type FeedbackStatus = (typeof FeedbackStatus)[keyof typeof FeedbackStatus];

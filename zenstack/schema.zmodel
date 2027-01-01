@@ -1,6 +1,7 @@
 import './schemas/base.zmodel'
 import './schemas/auth.zmodel'
 import './schemas/post.zmodel'
+import './schemas/feedback.zmodel'
 
 datasource db {
 	provider = 'postgresql'

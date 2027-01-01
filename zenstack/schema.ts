@@ -40,12 +40,6 @@ export class SchemaType implements SchemaDef {
                     unique: true,
                     attributes: [{ name: "@unique" }, { name: "@email" }, { name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(6) }, { name: "max", value: ExpressionUtils.literal(32) }] }, { name: "@deny", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.call("auth"), "==", ExpressionUtils._null()), "||", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["id"]), "!=", ExpressionUtils.field("id"))) }] }] as readonly AttributeApplication[]
                 },
-                posts: {
-                    name: "posts",
-                    type: "Post",
-                    array: true,
-                    relation: { opposite: "author" }
-                },
                 name: {
                     name: "name",
                     type: "String"
@@ -60,6 +54,18 @@ export class SchemaType implements SchemaDef {
                     name: "image",
                     type: "String",
                     optional: true
+                },
+                posts: {
+                    name: "posts",
+                    type: "Post",
+                    array: true,
+                    relation: { opposite: "author" }
+                },
+                feedbacks: {
+                    name: "feedbacks",
+                    type: "Feedback",
+                    array: true,
+                    relation: { opposite: "poc" }
                 },
                 sessions: {
                     name: "sessions",
@@ -341,6 +347,80 @@ export class SchemaType implements SchemaDef {
             uniqueFields: {
                 id: { type: "String" }
             }
+        },
+        Feedback: {
+            name: "Feedback",
+            fields: {
+                id: {
+                    name: "id",
+                    type: "String",
+                    id: true,
+                    attributes: [{ name: "@id" }, { name: "@default", args: [{ name: "value", value: ExpressionUtils.call("cuid") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("cuid") as FieldDefault
+                },
+                createdAt: {
+                    name: "createdAt",
+                    type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                updatedAt: {
+                    name: "updatedAt",
+                    type: "DateTime",
+                    updatedAt: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                title: {
+                    name: "title",
+                    type: "String",
+                    attributes: [{ name: "@length", args: [{ name: "min", value: ExpressionUtils.literal(1) }, { name: "max", value: ExpressionUtils.literal(256) }] }] as readonly AttributeApplication[]
+                },
+                description: {
+                    name: "description",
+                    type: "String"
+                },
+                type: {
+                    name: "type",
+                    type: "FeedbackType",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("FeedbackType", "GENERAL") }] }] as readonly AttributeApplication[],
+                    default: "GENERAL" as FieldDefault
+                },
+                status: {
+                    name: "status",
+                    type: "FeedbackStatus",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.enum("FeedbackStatus", "OPEN") }] }] as readonly AttributeApplication[],
+                    default: "OPEN" as FieldDefault
+                },
+                poc: {
+                    name: "poc",
+                    type: "User",
+                    optional: true,
+                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("pocId")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
+                    relation: { opposite: "feedbacks", fields: ["pocId"], references: ["id"], onDelete: "Cascade", hasDefault: true }
+                },
+                pocId: {
+                    name: "pocId",
+                    type: "String",
+                    optional: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.member(ExpressionUtils.call("auth"), ["id"]) }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.member(ExpressionUtils.call("auth"), ["id"]) as FieldDefault,
+                    foreignKeyFor: [
+                        "poc"
+                    ] as readonly string[]
+                }
+            },
+            attributes: [
+                { name: "@@deny", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("auth"), "==", ExpressionUtils._null()) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("auth"), "!=", ExpressionUtils._null()) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("create") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["id"]), "==", ExpressionUtils.field("pocId")) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("update") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.call("auth"), "!=", ExpressionUtils._null()) }] },
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("delete") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["id"]), "==", ExpressionUtils.field("pocId")) }] }
+            ] as readonly AttributeApplication[],
+            idFields: ["id"],
+            uniqueFields: {
+                id: { type: "String" }
+            }
         }
     } as const;
     typeDefs = {
@@ -366,6 +446,26 @@ export class SchemaType implements SchemaDef {
                     attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }, { name: "@updatedAt" }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
                 }
+            }
+        }
+    } as const;
+    enums = {
+        FeedbackType: {
+            name: "FeedbackType",
+            values: {
+                BUG: "BUG",
+                FEATURE: "FEATURE",
+                GENERAL: "GENERAL",
+                OTHER: "OTHER"
+            }
+        },
+        FeedbackStatus: {
+            name: "FeedbackStatus",
+            values: {
+                OPEN: "OPEN",
+                IN_REVIEW: "IN_REVIEW",
+                RESOLVED: "RESOLVED",
+                CLOSED: "CLOSED"
             }
         }
     } as const;

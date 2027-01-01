@@ -3,12 +3,12 @@ import {
   ArrowRightIcon,
   AudioLinesIcon,
   BookOpenIcon,
-  BotIcon,
   FolderIcon,
   GalleryVerticalEndIcon,
   Import,
   LayoutPanelTop,
   MapIcon,
+  MessagesSquare,
   PieChartIcon,
   Plus,
   Settings2Icon,
@@ -69,22 +69,12 @@ const sections: SidebarSection[] = [
         ],
       },
       {
-        title: 'Models',
-        url: '#',
-        icon: <BotIcon />,
-        items: [
-          {
-            title: 'Genesis',
-            url: '#',
-          },
-          {
-            title: 'Explorer',
-            url: '#',
-          },
-          {
-            title: 'Quantum',
-            url: '#',
-          },
+        title: 'Feedbacks',
+        url: '/feedbacks',
+        icon: <MessagesSquare />,
+        actions: [
+          { label: 'New Feedback', icon: <Plus />, href: '/feedbacks/new' },
+          { label: 'Import', icon: <Import />, href: '/feedbacks' },
         ],
       },
       {

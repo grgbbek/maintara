@@ -1,13 +1,16 @@
 import "./base.zmodel"
 import "./post.zmodel"
+import './feedback.zmodel'
 
 /// User model
 model User with BaseFields {
-	email         String    @unique @email @length(6, 32) @deny('read', auth() == null || auth().id != id)
-	posts         Post[]
+	email         String     @unique @email @length(6, 32) @deny('read', auth() == null || auth().id != id)
 	name          String
-	emailVerified Boolean   @default(false)
+	emailVerified Boolean    @default(false)
 	image         String?
+
+	posts         Post[]
+	feedbacks     Feedback[]
 	sessions      Session[]
 	accounts      Account[]
 

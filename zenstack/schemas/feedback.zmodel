@@ -1,0 +1,32 @@
+import './base.zmodel'
+import './auth.zmodel'
+
+enum FeedbackType {
+	BUG
+	FEATURE
+	GENERAL
+	OTHER
+}
+
+enum FeedbackStatus {
+	OPEN
+	IN_REVIEW
+	RESOLVED
+	CLOSED
+}
+
+model Feedback with BaseFields {
+	title       String         @length(1, 256)
+	description String
+	type        FeedbackType   @default(GENERAL)
+	status      FeedbackStatus @default(OPEN)
+
+	poc         User?          @relation(fields: [pocId], references: [id], onDelete: Cascade)
+	pocId       String?        @default(auth().id)
+
+	@@deny('all', auth() == null)
+	@@allow('read', auth() != null)
+	@@allow('create', auth().id == pocId)
+	@@allow('update', auth() != null)
+	@@allow('delete', auth().id == pocId)
+}

@@ -5,7 +5,7 @@
 
 /* eslint-disable */
 
-import { type SchemaType as $Schema } from "./schema";
+import { type SchemaType as $Schema } from "./schema-lite";
 import type { FindManyArgs as $FindManyArgs, FindUniqueArgs as $FindUniqueArgs, FindFirstArgs as $FindFirstArgs, ExistsArgs as $ExistsArgs, CreateArgs as $CreateArgs, CreateManyArgs as $CreateManyArgs, CreateManyAndReturnArgs as $CreateManyAndReturnArgs, UpdateArgs as $UpdateArgs, UpdateManyArgs as $UpdateManyArgs, UpdateManyAndReturnArgs as $UpdateManyAndReturnArgs, UpsertArgs as $UpsertArgs, DeleteArgs as $DeleteArgs, DeleteManyArgs as $DeleteManyArgs, CountArgs as $CountArgs, AggregateArgs as $AggregateArgs, GroupByArgs as $GroupByArgs, WhereInput as $WhereInput, SelectInput as $SelectInput, IncludeInput as $IncludeInput, OmitInput as $OmitInput, UncheckedCreateInput as $UncheckedCreateInput, CheckedCreateInput as $CheckedCreateInput, UncheckedUpdateInput as $UncheckedUpdateInput, CheckedUpdateInput as $CheckedUpdateInput, QueryOptions as $QueryOptions } from "@zenstackhq/orm";
 import type { SimplifiedPlainResult as $Result, SelectIncludeOmit as $SelectIncludeOmit } from "@zenstackhq/orm";
 export type UserFindManyArgs = $FindManyArgs<$Schema, "User">;
@@ -133,3 +133,28 @@ export type PostCheckedCreateInput = $CheckedCreateInput<$Schema, "Post">;
 export type PostUncheckedUpdateInput = $UncheckedUpdateInput<$Schema, "Post">;
 export type PostCheckedUpdateInput = $CheckedUpdateInput<$Schema, "Post">;
 export type PostGetPayload<Args extends $SelectIncludeOmit<$Schema, "Post", true>, Options extends $QueryOptions<$Schema> = $QueryOptions<$Schema>> = $Result<$Schema, "Post", Args, Options>;
+export type FeedbackFindManyArgs = $FindManyArgs<$Schema, "Feedback">;
+export type FeedbackFindUniqueArgs = $FindUniqueArgs<$Schema, "Feedback">;
+export type FeedbackFindFirstArgs = $FindFirstArgs<$Schema, "Feedback">;
+export type FeedbackExistsArgs = $ExistsArgs<$Schema, "Feedback">;
+export type FeedbackCreateArgs = $CreateArgs<$Schema, "Feedback">;
+export type FeedbackCreateManyArgs = $CreateManyArgs<$Schema, "Feedback">;
+export type FeedbackCreateManyAndReturnArgs = $CreateManyAndReturnArgs<$Schema, "Feedback">;
+export type FeedbackUpdateArgs = $UpdateArgs<$Schema, "Feedback">;
+export type FeedbackUpdateManyArgs = $UpdateManyArgs<$Schema, "Feedback">;
+export type FeedbackUpdateManyAndReturnArgs = $UpdateManyAndReturnArgs<$Schema, "Feedback">;
+export type FeedbackUpsertArgs = $UpsertArgs<$Schema, "Feedback">;
+export type FeedbackDeleteArgs = $DeleteArgs<$Schema, "Feedback">;
+export type FeedbackDeleteManyArgs = $DeleteManyArgs<$Schema, "Feedback">;
+export type FeedbackCountArgs = $CountArgs<$Schema, "Feedback">;
+export type FeedbackAggregateArgs = $AggregateArgs<$Schema, "Feedback">;
+export type FeedbackGroupByArgs = $GroupByArgs<$Schema, "Feedback">;
+export type FeedbackWhereInput = $WhereInput<$Schema, "Feedback">;
+export type FeedbackSelect = $SelectInput<$Schema, "Feedback">;
+export type FeedbackInclude = $IncludeInput<$Schema, "Feedback">;
+export type FeedbackOmit = $OmitInput<$Schema, "Feedback">;
+export type FeedbackUncheckedCreateInput = $UncheckedCreateInput<$Schema, "Feedback">;
+export type FeedbackCheckedCreateInput = $CheckedCreateInput<$Schema, "Feedback">;
+export type FeedbackUncheckedUpdateInput = $UncheckedUpdateInput<$Schema, "Feedback">;
+export type FeedbackCheckedUpdateInput = $CheckedUpdateInput<$Schema, "Feedback">;
+export type FeedbackGetPayload<Args extends $SelectIncludeOmit<$Schema, "Feedback", true>, Options extends $QueryOptions<$Schema> = $QueryOptions<$Schema>> = $Result<$Schema, "Feedback", Args, Options>;
